@@ -544,6 +544,9 @@ def recon_anchor(plane: dict | None, first_seen: dict | None, paths: dict) -> di
     """Recon joins at first_seen when that observation is airborne departure, not takeoff roll."""
     if not plane or not first_seen:
         return None
+    # Player path is continuous live track — never invent runway/SID behind ownship.
+    if plane.get("isOwnship") or plane.get("id") == "ownship":
+        return None
     sid = paths.get("sidPath") or []
     spawn = _spawn_ll(first_seen)
     if not _needs_recon(plane, first_seen, spawn, sid):

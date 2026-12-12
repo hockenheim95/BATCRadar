@@ -209,9 +209,11 @@ function paintHistoryFrom(ac, fetched, here) {
   const reconPts = rc > 1 ? raw.slice(0, rc).map((p) => p.slice()) : [];
   let livePts = (rc > 0 ? raw.slice(Math.max(0, rc - 1)) : raw).map((p) => p.slice());
   if (!livePts.length) livePts.push(here.slice());
+  // Ownship ground samples are ~20 m; 40 m dedupe erased taxi detail.
+  const dedupeKm = ac && (ac.isOwnship || ac.id === "ownship") ? 0.012 : 0.04;
   const deduped = [];
   for (const p of livePts) {
-    if (deduped.length && kmBetween(deduped[deduped.length - 1], p) < 0.04) continue;
+    if (deduped.length && kmBetween(deduped[deduped.length - 1], p) < dedupeKm) continue;
     deduped.push(p);
   }
   livePts = deduped;

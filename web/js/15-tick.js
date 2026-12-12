@@ -237,7 +237,11 @@ async function tick() {
       }
     }
     if (!watchingOther() && lastOwn) {
-      if (atAirport(lastOwn)) {
+      if (typeof hideOwnPanelPref === "function" && hideOwnPanelPref()) {
+        const panel = document.getElementById("panel");
+        // Option on: never auto-open the side panel for ownship; close if leftover.
+        if (panel && !panel.hidden) selectOwnshipMapOnly(lastOwn);
+      } else if (atAirport(lastOwn)) {
         if (panelMode !== "flight" || document.getElementById("panel").hidden) {
           showAirportBoard(lastOwn, lastTraffic);
         }
