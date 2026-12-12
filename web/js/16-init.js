@@ -110,6 +110,23 @@ if (ownColorInput) {
   });
 }
 
+const hideOwnPanelInput = document.getElementById("opt-hide-own-panel");
+if (hideOwnPanelInput && typeof hideOwnPanelPref === "function") {
+  hideOwnPanelInput.checked = hideOwnPanelPref();
+  hideOwnPanelInput.addEventListener("change", () => {
+    setHideOwnPanelPref(hideOwnPanelInput.checked);
+    if (hideOwnPanelInput.checked) {
+      if (lastOwn && typeof watchingOther === "function" && !watchingOther()) {
+        selectOwnshipMapOnly(lastOwn);
+        if (typeof syncRoutes === "function") syncRoutes(lastOwn);
+      }
+    } else if (lastOwn && typeof watchingOther === "function" && !watchingOther()) {
+      showOwnSurface();
+    }
+    bumpChrome();
+  });
+}
+
 const msfsAutostartRow = document.getElementById("opt-msfs-autostart-row");
 const msfsAutostartInput = document.getElementById("opt-msfs-autostart");
 let msfsAutostartBusy = false;

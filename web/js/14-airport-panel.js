@@ -489,7 +489,48 @@ function paintAirport(info) {
   applyAptTab();
 }
 
+function hideOwnPanelPref() {
+  return localStorage.getItem("efb-hide-own-panel") === "1";
+}
+
+function setHideOwnPanelPref(on) {
+  localStorage.setItem("efb-hide-own-panel", on ? "1" : "0");
+}
+
+function isOwnshipPanelAc(ac) {
+  if (!ac) return false;
+  return Boolean(ac.isOwnship || ac.id === "ownship" || (lastOwn && ac.id === lastOwn.id));
+}
+
+/** Select ownship on the map (trail/routes) without opening the side panel. */
+function selectOwnshipMapOnly(ac) {
+  if (!ac) return;
+  const prev = selectedId;
+  selectedId = ac.id;
+  panelMode = "map-only";
+  clearFidsPin();
+  lastPanelIdentityKey = "";
+  hideAirlineLogo();
+  wxStamp = "";
+  selRoute.setLatLngs([]);
+  const panel = document.getElementById("panel");
+  if (panel) {
+    panel.hidden = true;
+    panel.classList.remove("has-fids-tab", "has-enr-traffic");
+  }
+  document.getElementById("p-flight-body").hidden = false;
+  if (typeof syncFollowWithSelection === "function") syncFollowWithSelection(ac);
+  if (prev && prev !== ac.id && markers.has(prev)) refreshIcon(markers.get(prev));
+  if (markers.has(ac.id)) refreshIcon(markers.get(ac.id));
+  if (typeof armTrail === "function") armTrail(ac);
+  if (typeof paintFollowAcButton === "function") paintFollowAcButton();
+}
+
 function showAirportBoard(own, traffic) {
+  if (hideOwnPanelPref() && isOwnshipPanelAc(own)) {
+    selectOwnshipMapOnly(own);
+    return;
+  }
   openPanel(own);
   const ap = playerAirportIcao(own);
   if (ap) {
@@ -505,6 +546,11 @@ function showOwnSurface() {
     closePanel();
     return;
   }
+  if (hideOwnPanelPref()) {
+    selectOwnshipMapOnly(lastOwn);
+    syncRoutes(lastOwn);
+    return;
+  }
   if (atAirport(lastOwn)) showAirportBoard(lastOwn, lastTraffic);
   else {
     openPanel(lastOwn);
@@ -514,9 +560,14 @@ function showOwnSurface() {
 }
 
 function openPanel(ac) {
+  if (!ac) return;
+  if (hideOwnPanelPref() && isOwnshipPanelAc(ac)) {
+    selectOwnshipMapOnly(ac);
+    return;
+  }
   const prev = selectedId;
   panelMode = "flight";
-  if (ac && (ac.isOwnship || (lastOwn && ac.id === lastOwn.id))) clearFidsPin();
+  if (isOwnshipPanelAc(ac)) clearFidsPin();
   paintPanelIdentity(ac);
   setLiveStats(ac);
   setAirportTimes(ac);

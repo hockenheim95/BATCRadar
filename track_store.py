@@ -10,8 +10,12 @@ OWN_MAX_POINTS = 1600
 OWN_KEEP_TAIL = 400
 AI_MAX_POINTS = 600
 AI_KEEP_TAIL = 120
-OWN_MIN_DT = 0.8
-OWN_MIN_MOVE = 0.00035
+# Ownship (esp. SimConnect): denser than BATC AI; ground uses slide + short chords.
+OWN_MIN_DT = 0.28
+OWN_MIN_MOVE = 0.00008
+OWN_PARK_KM = 0.003
+OWN_GROUND_MIN_KM = 0.02
+OWN_GROUND_HDG_DEG = 2.5
 # AI live trail: one vertex roughly every AI_SAMPLE_SEC of ground track,
 # clamped so approach stays denser and cruise stays sparse.
 AI_MIN_KM = 0.08
@@ -232,6 +236,35 @@ class TrackStore:
                     self._first.pop(aid, None)
                     self._start_icao.pop(aid, None)
                     self._field_alt.pop(aid, None)
+                elif dense and on_ground:
+                    # Crawl/taxi: keep firstSeen fixed; slide tip; append ~20 m / turns.
+                    if jump < OWN_PARK_KM:
+                        self._stamp[aid] = (now, lat, lon, hdg, alt_ft)
+                        return
+                    turn = (
+                        _path_turn_deg(buf, lat, lon)
+                        if len(buf) >= 2
+                        else _hdg_delta(prev[3] if prev else None, hdg)
+                    )
+                    if len(buf) == 1:
+                        if jump >= OWN_GROUND_MIN_KM or turn >= OWN_GROUND_HDG_DEG:
+                            buf.append([round(lat, 6), round(lon, 6), round(alt_ft)])
+                            _thin_even(buf, OWN_MAX_POINTS, OWN_KEEP_TAIL)
+                        self._stamp[aid] = (now, lat, lon, hdg, alt_ft)
+                        return
+                    from_frozen = _km(buf[-2][0], buf[-2][1], lat, lon)
+                    if from_frozen >= OWN_GROUND_MIN_KM or turn >= OWN_GROUND_HDG_DEG:
+                        buf.append([round(lat, 6), round(lon, 6), round(alt_ft)])
+                        _thin_even(buf, OWN_MAX_POINTS, OWN_KEEP_TAIL)
+                    else:
+                        last[0] = round(lat, 6)
+                        last[1] = round(lon, 6)
+                        if len(last) < 3:
+                            last.append(round(alt_ft))
+                        else:
+                            last[2] = round(alt_ft)
+                    self._stamp[aid] = (now, lat, lon, hdg, alt_ft)
+                    return
                 elif on_ground and jump < PARK_KM:
                     self._stamp[aid] = (now, lat, lon, hdg, alt_ft)
                     return

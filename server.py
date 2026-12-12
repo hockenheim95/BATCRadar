@@ -466,7 +466,10 @@ def api_track():
         }
     live = _tracks.get(aid)
     first = _tracks.first_seen(aid)
-    recon_from = trail_recon.recon_anchor(plane, first, paths)
+    # Ownship always has a continuous live path — never invent runway/SID recon.
+    recon_from = None
+    if plane and not plane.get("isOwnship"):
+        recon_from = trail_recon.recon_anchor(plane, first, paths)
     points, recon_count = trail_recon.combined_trail(aid, plane, paths, live, recon_from)
     return _json_bytes(
         {
