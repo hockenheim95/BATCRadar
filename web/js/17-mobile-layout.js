@@ -91,7 +91,7 @@ let deskPanelFitScale = "1";
 function fitDeskPanelScale() {
   const panel = document.getElementById("panel");
   if (!panel) return;
-  if (PHONE_LAYOUT_MQ.matches) {
+  if (PHONE_LAYOUT_MQ.matches || document.documentElement.classList.contains("light-info")) {
     panel.style.removeProperty("--panel-fit-scale");
     panel.style.removeProperty("height");
     deskPanelFitKey = "";

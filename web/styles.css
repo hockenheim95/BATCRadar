@@ -1742,6 +1742,279 @@ html.dark .fids-st.cancel {
   color: #ff4d4d;
 }
 
+/* —— Light Info Mode (embed-friendly compact traffic card) —— */
+html.light-info .panel {
+  --panel-fit-scale: 1;
+  zoom: 1;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 12px;
+  right: auto;
+  bottom: auto;
+  width: min(288px, calc(100vw - 24px));
+  height: auto !important;
+  max-height: min(64vh, 420px);
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+html.light-info .panel-fit {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+html.light-info #p-flight-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+html.light-info .panel-carousel {
+  flex: 0 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html.light-info .panel-slide--main {
+  flex: 0 1 auto;
+}
+
+html.light-info .panel-slide--airport,
+html.light-info .panel-dots {
+  display: none !important;
+}
+
+html.light-info .route-times--desk {
+  display: none !important;
+}
+
+html.light-info .route-time--phone {
+  display: block !important;
+}
+
+html.light-info .mobile-sheet--flight {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--card);
+}
+
+html.light-info .mobile-sheet--flight .panel-head {
+  flex-shrink: 0;
+  margin: 0;
+  gap: 0;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+html.light-info .mobile-sheet--flight .id-card {
+  min-height: 42px;
+  min-width: 0;
+  flex: 1 1 62%;
+  padding: 4px 8px 4px 10px;
+  gap: 6px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--card));
+  border: 0;
+  border-radius: 0;
+}
+
+html.light-info .mobile-sheet--flight .stats > .live-meta,
+html.light-info .mobile-sheet--flight .stats .live-meta-row {
+  display: none !important;
+}
+
+html.light-info .mobile-sheet--flight .panel-head-aside,
+html.light-info:not(.layout-phone) .mobile-sheet--flight .panel-head-aside {
+  display: flex !important;
+  flex-direction: column;
+  flex: 0 0 5.75rem;
+  width: 5.75rem;
+  min-width: 5.75rem;
+  max-width: 5.75rem;
+  gap: 0;
+  background: color-mix(in srgb, var(--ink) 6%, var(--card));
+}
+
+html.light-info .mobile-sheet--flight .btn-follow-ac--aside,
+html.light-info:not(.layout-phone) .mobile-sheet--flight .btn-follow-ac--aside {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 4px;
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+html.light-info .btn-follow-ac--stats {
+  display: none !important;
+}
+
+html.light-info .mobile-sheet--flight .panel-head .live-meta {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.15;
+  border-radius: 0;
+  overflow: hidden;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  word-break: break-word;
+}
+
+html.light-info .mobile-sheet--flight .panel-head .live-meta[hidden] {
+  display: none !important;
+}
+
+html.light-info .mobile-sheet--flight .panel-head-aside:has(.live-meta[hidden]) .btn-follow-ac--aside {
+  flex: 1 1 auto;
+  min-height: 42px;
+}
+
+html.light-info .mobile-sheet--flight .callsign,
+html.light-info .mobile-sheet--flight .airline,
+html.light-info .mobile-sheet--flight .typename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.light-info .mobile-sheet--flight .logo-wrap {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+}
+
+html.light-info .mobile-sheet--flight .logo-wrap img {
+  max-height: 34px;
+  max-width: 34px;
+}
+
+html.light-info .mobile-sheet--flight .logo-mark {
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+}
+
+html.light-info .mobile-sheet--flight .callsign {
+  font-size: 17px;
+}
+
+html.light-info .mobile-sheet--flight .chip {
+  font-size: 9px;
+  padding: 1px 4px;
+}
+
+html.light-info .mobile-sheet--flight .typename {
+  font-size: 10px;
+}
+
+html.light-info .mobile-sheet--flight .airline {
+  font-size: 11px;
+}
+
+html.light-info .mobile-sheet--flight .route-segment--top {
+  margin: 0;
+  padding: 2px 10px 4px;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+html.light-info .mobile-sheet--flight .route-segment--bottom {
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+html.light-info .mobile-sheet--flight .route-segment--bottom .progress {
+  margin: 0;
+  padding: 4px 10px 6px;
+}
+
+html.light-info .mobile-sheet--flight .stats {
+  margin: 0;
+  padding: 4px 10px 8px;
+  gap: 4px 8px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: 0;
+}
+
+html.light-info .mobile-sheet--flight .stats > div > span {
+  font-size: 9px;
+}
+
+html.light-info .mobile-sheet--flight .stats > div > strong {
+  font-size: 13px;
+}
+
+html.light-info .route-end--origin,
+html.light-info .route-end--dest {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+html.light-info .route-end .iata-stack {
+  display: contents;
+}
+
+html.light-info .route-end .apt-wx {
+  order: 1;
+}
+
+html.light-info .route-end .iata {
+  order: 2;
+  font-size: 18px;
+}
+
+html.light-info .route-end .city {
+  order: 3;
+  font-size: 10px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.light-info .route-end .route-time--phone {
+  order: 4;
+  font-size: 11px;
+}
+
 /* —— Smartphone portrait (second UI layout) —— */
 html.layout-phone {
   --phone-panel-h: min(58vh, 460px);
@@ -2335,4 +2608,21 @@ html.layout-phone .panel-dot {
 html.layout-phone .panel-dot.is-active {
   background: #2563eb;
   transform: scale(1.15);
+}
+
+/* Light Info wins over phone bottom-sheet when both apply (embed / narrow viewports). */
+html.light-info.layout-phone .panel {
+  top: calc(10px + env(safe-area-inset-top));
+  left: 12px;
+  right: auto;
+  bottom: auto;
+  width: min(288px, calc(100vw - 24px));
+  height: auto !important;
+  max-height: min(64vh, 420px);
+  border-radius: 12px;
+}
+
+html.light-info.layout-phone .panel-slide--airport,
+html.light-info.layout-phone .panel-dots {
+  display: none !important;
 }

@@ -3,7 +3,19 @@ let lastBatcSession = 0;
 let lastTrafficSeq = 0;
 let lastTrafficAt = 0;
 let serverReachable = true;
+/** True while trafficSource is BeyondATC (badge LIVE / stale). Used by Light Info Mode. */
+let trafficLive = false;
 const TRAFFIC_STALE_MS = 3500;
+
+function trafficIsLive() {
+  return trafficLive;
+}
+
+function hideLightInfoCardIfUnconnected() {
+  if (typeof lightInfoPref !== "function" || !lightInfoPref() || trafficLive) return;
+  const panel = document.getElementById("panel");
+  if (panel && !panel.hidden) panel.hidden = true;
+}
 
 /** DOM L.marker create/update helper (also used when leaving canvas backend). */
 function recreateDomMarker(ac) {
@@ -62,13 +74,16 @@ function paintTrafficBadge(data) {
   const badge = document.getElementById("mode-badge");
   if (!badge) return;
   if (!data) {
+    trafficLive = false;
     badge.textContent = "unconnected";
     badge.classList.toggle("live", false);
     badge.classList.toggle("unconnected", true);
     badge.classList.toggle("stale", false);
+    hideLightInfoCardIfUnconnected();
     return;
   }
   const batcLive = data.trafficSource === "batc";
+  trafficLive = batcLive;
   const seq = Number(data.trafficSeq) || 0;
   const at = Number(data.trafficAt) || 0;
   if (seq && seq !== lastTrafficSeq) {
@@ -90,6 +105,7 @@ function paintTrafficBadge(data) {
   badge.classList.toggle("live", batcLive);
   badge.classList.toggle("unconnected", !batcLive);
   badge.classList.toggle("stale", false);
+  hideLightInfoCardIfUnconnected();
 }
 
 function clearTrafficOnServerDown() {
@@ -267,10 +283,11 @@ async function tick() {
     followOwnshipIfNeeded();
     const now = Date.now();
     const boxed = liveStatsAc() || lastOwn;
-    if (boxed && !document.getElementById("panel").hidden) {
+    const lightInfo = typeof lightInfoPref === "function" && lightInfoPref();
+    if (!lightInfo && boxed && !document.getElementById("panel").hidden) {
       syncAirportBox(boxed);
     }
-    if (boxed && !document.getElementById("panel").hidden && lastOwn) {
+    if (!lightInfo && boxed && !document.getElementById("panel").hidden && lastOwn) {
       if (now - lastFidsAt > 2000) {
         lastFidsAt = now;
         renderFids(lastOwn, lastTraffic);
@@ -279,9 +296,9 @@ async function tick() {
       }
     }
     if (!watchingOther() && lastOwn) {
-      if (typeof hideOwnPanelPref === "function" && hideOwnPanelPref()) {
+      if (typeof lightInfoPref === "function" && lightInfoPref()) {
         const panel = document.getElementById("panel");
-        // Option on: never auto-open the side panel for ownship; close if leftover.
+        // Light Info: never show a card for ownship; close if leftover.
         if (panel && !panel.hidden) selectOwnshipMapOnly(lastOwn);
       } else if (atAirport(lastOwn)) {
         if (panelMode !== "flight" || document.getElementById("panel").hidden) {

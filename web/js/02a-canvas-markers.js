@@ -123,6 +123,9 @@ const CanvasAircraftLayer = L.Layer.extend({
     const map = this._map;
     const canvas = this._canvas;
     if (!map || !canvas || typeof markers === "undefined") return;
+    // Experimental Follow uses _rawPanBy (no move events). Re-sync canvas
+    // origin every paint so latLngToContainerPoint stays aligned with the pane.
+    this._updatePos();
     const ctx = canvas.getContext("2d");
     const dpr = this._dpr || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -182,6 +185,7 @@ const CanvasAircraftLayer = L.Layer.extend({
     const map = this._map;
     if (!map) return;
     L.DomEvent.stop(ev);
+    this._updatePos();
     const rect = this._canvas.getBoundingClientRect();
     const x = ev.clientX - rect.left;
     const y = ev.clientY - rect.top;

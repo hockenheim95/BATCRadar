@@ -52,6 +52,8 @@ function isPhoneLayout() {
 
 function panelInsetLeft() {
   if (isPhoneLayout()) return 0;
+  // Light Info card floats over the map — do not offset follow center.
+  if (document.documentElement.classList.contains("light-info")) return 0;
   const panel = document.getElementById("panel");
   const mapEl = document.getElementById("map");
   if (!panel || panel.hidden || !mapEl) return 0;
