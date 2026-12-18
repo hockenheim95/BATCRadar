@@ -579,7 +579,11 @@ function showOwnSurface() {
 
 function openPanel(ac) {
   if (!ac) return;
-  if (lightInfoPref() && isOwnshipPanelAc(ac)) {
+  // Light Info: no card for ownship, and none while unconnected.
+  if (
+    lightInfoPref() &&
+    (isOwnshipPanelAc(ac) || (typeof trafficIsLive === "function" && !trafficIsLive()))
+  ) {
     selectOwnshipMapOnly(ac);
     return;
   }
