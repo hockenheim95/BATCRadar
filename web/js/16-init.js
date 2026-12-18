@@ -120,19 +120,27 @@ if (ownColorInput) {
   });
 }
 
-const hideOwnPanelInput = document.getElementById("opt-hide-own-panel");
-if (hideOwnPanelInput && typeof hideOwnPanelPref === "function") {
-  hideOwnPanelInput.checked = hideOwnPanelPref();
-  hideOwnPanelInput.addEventListener("change", () => {
-    setHideOwnPanelPref(hideOwnPanelInput.checked);
-    if (hideOwnPanelInput.checked) {
+const lightInfoInput = document.getElementById("opt-light-info");
+if (lightInfoInput && typeof lightInfoPref === "function") {
+  lightInfoInput.checked = lightInfoPref();
+  lightInfoInput.addEventListener("change", () => {
+    if (typeof setLightInfoPref === "function") setLightInfoPref(lightInfoInput.checked);
+    if (lightInfoInput.checked) {
       if (lastOwn && typeof watchingOther === "function" && !watchingOther()) {
         selectOwnshipMapOnly(lastOwn);
         if (typeof syncRoutes === "function") syncRoutes(lastOwn);
+      } else if (typeof watchingOther === "function" && watchingOther() && selectedId && markers.has(selectedId)) {
+        // Restyle open traffic card into the compact overlay.
+        const ac = markers.get(selectedId).acData;
+        if (ac && typeof openPanel === "function") openPanel(ac);
       }
     } else if (lastOwn && typeof watchingOther === "function" && !watchingOther()) {
       showOwnSurface();
+    } else if (typeof watchingOther === "function" && watchingOther() && selectedId && markers.has(selectedId)) {
+      const ac = markers.get(selectedId).acData;
+      if (ac && typeof openPanel === "function") openPanel(ac);
     }
+    if (typeof fitDeskPanelScale === "function") fitDeskPanelScale();
     bumpChrome();
   });
 }

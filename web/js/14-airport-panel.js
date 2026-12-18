@@ -489,13 +489,31 @@ function paintAirport(info) {
   applyAptTab();
 }
 
-function hideOwnPanelPref() {
+/** Map-first overlay mode (embed-friendly). Replaces former “hide ownship panel”. */
+function lightInfoPref() {
+  const raw = localStorage.getItem("efb-light-info");
+  if (raw === "1" || raw === "0") return raw === "1";
+  // Migrate previous option once.
   return localStorage.getItem("efb-hide-own-panel") === "1";
 }
 
-function setHideOwnPanelPref(on) {
-  localStorage.setItem("efb-hide-own-panel", on ? "1" : "0");
+function applyLightInfoClass(on = lightInfoPref()) {
+  document.documentElement.classList.toggle("light-info", Boolean(on));
 }
+
+function setLightInfoPref(on) {
+  const next = Boolean(on);
+  localStorage.setItem("efb-light-info", next ? "1" : "0");
+  localStorage.removeItem("efb-hide-own-panel");
+  applyLightInfoClass(next);
+}
+
+/** @deprecated use lightInfoPref — kept so older call sites keep working during rename. */
+function hideOwnPanelPref() {
+  return lightInfoPref();
+}
+
+applyLightInfoClass();
 
 function isOwnshipPanelAc(ac) {
   if (!ac) return false;
@@ -527,7 +545,7 @@ function selectOwnshipMapOnly(ac) {
 }
 
 function showAirportBoard(own, traffic) {
-  if (hideOwnPanelPref() && isOwnshipPanelAc(own)) {
+  if (lightInfoPref() && isOwnshipPanelAc(own)) {
     selectOwnshipMapOnly(own);
     return;
   }
@@ -546,7 +564,7 @@ function showOwnSurface() {
     closePanel();
     return;
   }
-  if (hideOwnPanelPref()) {
+  if (lightInfoPref()) {
     selectOwnshipMapOnly(lastOwn);
     syncRoutes(lastOwn);
     return;
@@ -561,7 +579,7 @@ function showOwnSurface() {
 
 function openPanel(ac) {
   if (!ac) return;
-  if (hideOwnPanelPref() && isOwnshipPanelAc(ac)) {
+  if (lightInfoPref() && isOwnshipPanelAc(ac)) {
     selectOwnshipMapOnly(ac);
     return;
   }
@@ -572,14 +590,20 @@ function openPanel(ac) {
   setLiveStats(ac);
   setAirportTimes(ac);
   setProgress(ac);
-  syncAirportBox(ac);
-  if (lastOwn) {
-    const fidsOn = aptTab === "dep" || aptTab === "arr";
-    if (fidsOn && document.getElementById("apt-fids") && !document.getElementById("apt-fids").hidden) {
-      paintFidsSelection();
-    } else {
-      renderFids(lastOwn, lastTraffic);
+  // Light Info: flight card only — skip airport/FIDS slide work.
+  if (!lightInfoPref()) {
+    syncAirportBox(ac);
+    if (lastOwn) {
+      const fidsOn = aptTab === "dep" || aptTab === "arr";
+      if (fidsOn && document.getElementById("apt-fids") && !document.getElementById("apt-fids").hidden) {
+        paintFidsSelection();
+      } else {
+        renderFids(lastOwn, lastTraffic);
+      }
     }
+  } else {
+    const panel = document.getElementById("panel");
+    if (panel) panel.classList.remove("has-fids-tab", "has-enr-traffic");
   }
   if (prev && prev !== ac.id && markers.has(prev)) refreshIcon(markers.get(prev));
   if (typeof armTrail === "function") armTrail(ac);

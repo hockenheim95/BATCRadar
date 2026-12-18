@@ -267,10 +267,11 @@ async function tick() {
     followOwnshipIfNeeded();
     const now = Date.now();
     const boxed = liveStatsAc() || lastOwn;
-    if (boxed && !document.getElementById("panel").hidden) {
+    const lightInfo = typeof lightInfoPref === "function" && lightInfoPref();
+    if (!lightInfo && boxed && !document.getElementById("panel").hidden) {
       syncAirportBox(boxed);
     }
-    if (boxed && !document.getElementById("panel").hidden && lastOwn) {
+    if (!lightInfo && boxed && !document.getElementById("panel").hidden && lastOwn) {
       if (now - lastFidsAt > 2000) {
         lastFidsAt = now;
         renderFids(lastOwn, lastTraffic);
@@ -279,9 +280,9 @@ async function tick() {
       }
     }
     if (!watchingOther() && lastOwn) {
-      if (typeof hideOwnPanelPref === "function" && hideOwnPanelPref()) {
+      if (typeof lightInfoPref === "function" && lightInfoPref()) {
         const panel = document.getElementById("panel");
-        // Option on: never auto-open the side panel for ownship; close if leftover.
+        // Light Info: never show a card for ownship; close if leftover.
         if (panel && !panel.hidden) selectOwnshipMapOnly(lastOwn);
       } else if (atAirport(lastOwn)) {
         if (panelMode !== "flight" || document.getElementById("panel").hidden) {
